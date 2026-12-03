@@ -7019,233 +7019,68 @@
       );
 
 
-    const blocks = [
-      ...new Set(
-        data.trials.map(
-          t => t.block_name
-        )
-      )
-    ];
-
-
-    const keys = [
-      ...new Set([
-        ...(exp.config?.responses || [])
-          .map(r => r.key),
-        ...data.trials
-          .map(t => t.response_key)
-          .filter(Boolean)
-      ])
-    ];
-
-
-    const participantQuestions =
-      (
-        exp.config
-          ?.participant_info
-          ?.questions || []
-      ).filter(
-        q =>
-          String(q.label || '')
-            .trim()
-      );
-
-
-    const ps =
-      data.sessions.map(
-        s => {
-          const ts =
-            by.get(s.id) || [];
-
-          const started =
-            tbilisiParts(
-              s.created_at
-            );
-
-          const completed =
-            tbilisiParts(
-              s.completed_at
-            );
-
-          const participantSubmitted =
-            tbilisiParts(
-              s.participant_data
-                ?.submitted_at
-            );
-
-          const r = {
-            Session_ID:
-              s.id,
-
-            Participant:
-              s.participant_code,
-
-            Experiment:
-              exp.name,
-
-            Experiment_Slug:
-              exp.slug,
-
-            Experiment_Version:
-              s.experiment_version ??
-              exp.version,
-
-            Date:
-              started.date,
-
-            Start_Time:
-              started.time,
-
-            Completion_Date:
-              completed.date,
-
-            Completion_Time:
-              completed.time,
-
-            Participant_Info_Submitted_Date:
-              participantSubmitted.date,
-
-            Participant_Info_Submitted_Time:
-              participantSubmitted.time,
-
-            Completed:
-              s.completed_at
-                ? 'Yes'
-                : 'No',
-
-            Validity:
-              s.validity_status || '',
-
-            Device_Type:
-              s.device_type || '',
-
-            Viewport_Width:
-              s.viewport_width ?? '',
-
-            Viewport_Height:
-              s.viewport_height ?? '',
-
-            User_Agent:
-              s.user_agent || ''
-          };
-
-
-          const storedAnswers =
-            s.participant_data
-              ?.answers || {};
-
-
-          participantQuestions.forEach(
-            (q, i) => {
-              const stored =
-                storedAnswers[q.id];
-
-              const value =
-                stored &&
-                typeof stored ===
-                  'object' &&
-                Object.prototype
-                  .hasOwnProperty.call(
-                    stored,
-                    'answer'
-                  )
-                  ? stored.answer
-                  : stored;
-
-              r[
-                `Q${i + 1} — ${q.label}`
-              ] = answerValue(value);
-            }
-          );
-
-
-          Object.entries(
-            storedAnswers
-          ).forEach(
-            ([id, stored]) => {
-              if (
-                participantQuestions
-                  .some(q => q.id === id)
-              ) {
-                return;
-              }
-
-              const label =
-                stored?.label || id;
-
-              const value =
-                stored &&
-                typeof stored ===
-                  'object' &&
-                Object.prototype
-                  .hasOwnProperty.call(
-                    stored,
-                    'answer'
-                  )
-                  ? stored.answer
-                  : stored;
-
-              r[
-                `Participant — ${label}`
-              ] = answerValue(value);
-            }
-          );
-
-
-          for (const b of blocks) {
-            const bt =
-              ts
-                .filter(
-                  t =>
-                    t.block_name === b
-                )
-                .sort(
-                  (a, b) =>
-                    Number(
-                      a.block_trial || 0
-                    ) -
-                    Number(
-                      b.block_trial || 0
-                    )
-                );
-
-            bt.forEach(
-              (t, i) => {
-                const n =
-                  i + 1;
-
-                r[
-                  `${b} Exposure ${n} — Stimulus`
-                ] =
-                  t.stimulus_name || '';
-
-                r[
-                  `${b} Exposure ${n} — Variant`
-                ] =
-                  t.metadata
-                    ?.set_side ||
-                  t.metadata
-                    ?.adaptive_set_variant ||
-                  '';
-
-                r[
-                  `${b} Exposure ${n} — Response`
-                ] =
-                  t.response_key ||
-                  'MISSING';
-
-                r[
-                  `${b} Exposure ${n} — RT ms`
-                ] =
-                  t.rt_ms ?? '';
-              }
-            );
-          }
-
-
-          return r;
-        }
-      );
+    // Explicit shared column order, including historical questionnaire items.
+    const questions = new Map();
+    const addQuestion = (id, label) => {
+      const key = String(id);
+      if (!questions.has(key)) {
+        questions.set(key, `Q${questions.size + 1} — ${label || key}`);
+      }
+    };
+    for (const q of exp.config?.participant_info?.questions || []) {
+      if (q.id && String(q.label || '').trim()) addQuestion(q.id, q.label);
+    }
+    for (const session of data.sessions) {
+      for (const [id, stored] of Object.entries(session.participant_data?.answers || {})) {
+        addQuestion(id, stored?.label || id);
+      }
+    }
+    // Use saved global trial indices to preserve gaps and actual presentation order.
+    const ordered = new Map();
+    let maxExposure = 0;
+    for (const session of data.sessions) {
+      const trials = [...(by.get(session.id) || [])].sort((a,b) =>
+        Number(a.global_trial ?? 0) - Number(b.global_trial ?? 0));
+      const indices = trials.map(t => Number(t.global_trial));
+      const indexed = trials.every(t => t.global_trial != null && t.global_trial !== '') &&
+        indices.every(n => Number.isSafeInteger(n) && n >= 0) &&
+        new Set(indices).size === indices.length;
+      // Normalize the first saved trial to exposure 1 (practice may be excluded).
+      const base = indexed && indices.length ? indices[0] : 0;
+      const entries = trials.map((t,i) => [indexed ? indices[i]-base+1 : i+1,t]);
+      for (const [n] of entries) maxExposure = Math.max(maxExposure,n);
+      ordered.set(session.id, entries);
+    }
+    const headers = ['Participant Code', ...questions.values()];
+    for (let n=1; n<=maxExposure; n++) {
+      headers.push(`Exposure ${n} — Stimulus`, `Exposure ${n} — Key`, `Exposure ${n} — RT (ms)`);
+    }
+    headers.push('Total Duration');
+    const ps = data.sessions.map(session => {
+      const r = Object.fromEntries(headers.map(h => [h, '']));
+      r['Participant Code'] = String(session.participant_code ?? '');
+      const answers = session.participant_data?.answers || {};
+      for (const [id, header] of questions) {
+        const stored = answers[id];
+        r[header] = answerValue(stored && typeof stored === 'object' &&
+          Object.prototype.hasOwnProperty.call(stored,'answer') ? stored.answer : stored);
+      }
+      for (const [n,t] of ordered.get(session.id) || []) {
+        const side = t.metadata?.set_side;
+        const variant = side || t.metadata?.adaptive_set_variant;
+        const name = t.stimulus_name || '';
+        r[`Exposure ${n} — Stimulus`] = [name, variant].filter(v => v != null && v !== '').join(' | ');
+        const key = t.response_key;
+        const missing = t.missing === true || key == null || key === '';
+        r[`Exposure ${n} — Key`] = missing ? 'MISSING' : (/^[1-9]\d*$|^0$/.test(String(key)) ? Number(key) : String(key));
+        r[`Exposure ${n} — RT (ms)`] = missing ? '' : (t.rt_ms ?? '');
+      }
+      const start = Date.parse(session.created_at), end = Date.parse(session.completed_at);
+      if (session.completed_at && Number.isFinite(start) && Number.isFinite(end) && end >= start) {
+        r['Total Duration'] = (end-start)/86400000;
+      }
+      return r;
+    });
 
 
     const tr =
@@ -7591,7 +7426,12 @@
       XLSX.utils.book_new();
 
     const participantSheet =
-      XLSX.utils.json_to_sheet(ps);
+      XLSX.utils.json_to_sheet(ps, {header: headers});
+    // Excel duration is numeric (fraction of a day), displayed as elapsed time.
+    for (let i=0; i<ps.length; i++) {
+      const address = XLSX.utils.encode_cell({r:i+1,c:headers.length-1});
+      if (participantSheet[address]?.t === 'n') participantSheet[address].z = '[h]:mm:ss';
+    }
 
     const trialSheet =
       XLSX.utils.json_to_sheet(tr);
