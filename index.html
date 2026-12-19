@@ -1,27 +1,50 @@
 
 <!doctype html>
 <html lang="ka">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#fbfaf8">
 
-  <meta
-    name="description"
-    content="დიმიტრი უზნაძის კოგნიტური და ექსპერიმენტული ფსიქოლოგიის ლაბორატორია — CogExperiments."
-  >
+<head>
+
+  <meta charset="utf-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <meta name="theme-color"
+        content="#f8efe5">
+
+  <meta name="description"
+        content="დიმიტრი უზნაძის კოგნიტური და ექსპერიმენტული ფსიქოლოგიის ლაბორატორია — CogExperiments.">
 
   <title>CogExperiments — Dimitri Uznadze Laboratory</title>
 
+  <!-- FONTS -->
+
+  <link rel="preconnect"
+        href="https://fonts.googleapis.com">
+
+  <link rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin>
+
   <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700&family=Noto+Serif+Georgian:wght@400;500;600;700&display=swap"
     rel="stylesheet"
-    href="assets/landing.css?v=8.0.0"
   >
+
+  <!-- MAIN STYLESHEET -->
+
+  <link rel="stylesheet"
+        href="assets/landing.css?v=9.0.0">
+
 </head>
+
 
 <body data-page="home">
 
-  <!-- HEADER — UNCHANGED -->
+
+  <!-- =========================================
+       HEADER — ORIGINAL DESIGN
+       ========================================= -->
 
   <header class="site-header">
 
@@ -30,6 +53,7 @@
       href="index.html"
       aria-label="CogExperiments მთავარი გვერდი"
     >
+
       <span class="brand-name">
         CogExperiments
       </span>
@@ -37,15 +61,19 @@
       <span class="brand-subtitle">
         Experiments for a deeper understanding of the mind
       </span>
+
     </a>
+
 
     <nav
       class="main-nav"
       aria-label="მთავარი ნავიგაცია"
     >
+
       <a
         href="index.html"
         class="active"
+        aria-current="page"
       >
         Home
       </a>
@@ -63,84 +91,163 @@
       >
         Experiment Builder
       </a>
+
     </nav>
 
   </header>
 
 
+
+  <!-- =========================================
+       MAIN CONTENT
+       ========================================= -->
+
   <main id="top">
 
-    <!-- HERO SECTION -->
+
+    <!-- =======================================
+         HERO SECTION
+         ======================================= -->
 
     <section class="hero">
 
+
       <div class="hero-copy">
 
+
         <div class="eyebrow" lang="en">
+
           DIMITRI UZNADZE LABORATORY
+
         </div>
 
+
+        <!-- GEORGIAN TITLE -->
+
         <h1>
-          დიმიტრი უზნაძის კოგნიტური და ექსპერიმენტული ფსიქოლოგიის ლაბორატორია
+          დიმიტრი უზნაძის<br>
+          კოგნიტური და<br>
+          ექსპერიმენტული<br>
+          ფსიქოლოგიის ლაბორატორია
         </h1>
 
+
+        <!-- ENGLISH TITLE -->
+
         <p class="hero-tagline" lang="en">
-          Dimitri Uznadze Laboratory of Cognitive and Experimental Psychology
+
+          Dimitri Uznadze Laboratory of
+          Cognitive and Experimental Psychology
+
         </p>
 
+
+        <!-- ACTION BUTTONS -->
+
         <div class="hero-actions">
+
 
           <a
             class="hero-button"
             href="#studies"
           >
+
             ჩვენი კვლევები
-            <span aria-hidden="true">→</span>
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+
+              <path d="M4 12h15"/>
+              <path d="m13 6 6 6-6 6"/>
+
+            </svg>
+
           </a>
+
 
           <a
             class="hero-button secondary"
             href="https://anatikaradze1-droid.github.io/Experimental-Platform/admin.html"
           >
+
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="21"
+              height="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+
+              <path d="M9 3h6"/>
+              <path d="M10 3v7L4.5 19a1.3 1.3 0 0 0 1.1 2h12.8a1.3 1.3 0 0 0 1.1-2L14 10V3"/>
+              <path d="M7 16h10"/>
+              <circle cx="11" cy="18" r=".5"/>
+
+            </svg>
+
             ექსპერიმენტების პლატფორმა
+
           </a>
 
+
         </div>
+
 
       </div>
 
 
-      <!-- HERO ILLUSTRATION -->
+
+      <!-- =====================================
+           UZNADZE ILLUSTRATION
+           ===================================== -->
 
       <div class="hero-art">
 
         <img
           src="assets/uznadze-hero.webp"
           alt="დიმიტრი უზნაძის სტილიზებული პორტრეტი და სხვადასხვა ზომის ბურთებით ჩატარებული ფსიქოლოგიური ექსპერიმენტის მხატვრული ილუსტრაცია"
-          width="1600"
-          height="900"
+          width="1672"
+          height="941"
           fetchpriority="high"
+          decoding="async"
         >
 
       </div>
 
+
     </section>
 
 
-    <!-- CURRENT RESEARCH -->
+
+    <!-- =======================================
+         CURRENT STUDIES
+         ======================================= -->
 
     <section
       id="studies"
       class="studies-section"
     >
 
+
       <div class="section-heading">
 
-        <div>
 
-          <div class="eyebrow">
-            OPEN STUDIES
-          </div>
+        <div>
 
           <h2>
             მიმდინარე კვლევები
@@ -152,23 +259,51 @@
 
         </div>
 
+
+
+        <!-- EXPERIMENT SEARCH -->
+
         <label class="search-box">
 
-          <span aria-hidden="true">
-            ⌕
-          </span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="23"
+            height="23"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            style="flex-shrink: 0;"
+          >
+
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 4.5 4.5"/>
+
+          </svg>
+
 
           <input
             id="experimentSearch"
             type="search"
             placeholder="ექსპერიმენტის ძიება..."
             aria-label="ექსპერიმენტის ძიება"
+            autocomplete="off"
           >
 
         </label>
 
+
       </div>
 
+
+
+      <!-- =====================================
+           DYNAMIC EXPERIMENT CARDS
+           DO NOT REMOVE OR RENAME THIS ID
+           ===================================== -->
 
       <div
         id="experimentList"
@@ -182,29 +317,46 @@
 
       </div>
 
+
     </section>
+
 
   </main>
 
 
-  <!-- FOOTER -->
+
+  <!-- =========================================
+       FOOTER
+       ========================================= -->
 
   <footer class="site-footer">
+
 
     <strong>
       CogExperiments
     </strong>
 
+
     <span lang="en">
-      Dimitri Uznadze Laboratory of Cognitive and Experimental Psychology
+
+      Dimitri Uznadze Laboratory<br>
+      of Cognitive and Experimental Psychology
+
     </span>
+
 
   </footer>
 
 
-  <!-- EXISTING DATABASE AND APPLICATION SCRIPTS -->
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- =========================================
+       SUPABASE AND APPLICATION SCRIPTS
+       ORIGINAL FUNCTIONALITY
+       ========================================= -->
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+  </script>
 
   <script src="assets/config.js?v=7.1.0"></script>
 
@@ -212,5 +364,7 @@
 
   <script src="assets/landing.js?v=7.4.0"></script>
 
+
 </body>
+
 </html>
